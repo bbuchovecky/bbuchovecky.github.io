@@ -6,4 +6,4 @@ How far ahead can we predict the spring bloom in the Southern Ocean sea-ice zone
 
 ## Papers
 
-Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). Potential predictability of the spring bloom in the Southern Ocean sea ice zone. *Geophysical Research Letters*, 50, e2023GL105139. [[pdf]](/pubs/buchovecky2023_so_predict.pdf)
+Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). Potential predictability of the spring bloom in the Southern Ocean sea ice zone. *Geophysical Research Letters*, 50, e2023GL105139. [[doi]](https://doi.org/10.1029/2023GL105139) [[pdf]](/pubs/buchovecky2023_so_predict.pdf)
