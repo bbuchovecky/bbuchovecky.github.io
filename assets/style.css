@@ -169,3 +169,92 @@ img { object-fit: cover; }
   margin: 1.25rem 0 0.5rem;
 }
 .prose ul { max-width: 68ch; }
+
+/* ---------------------------------------------------------------
+   CV page (content/cv.md). On screen: section names in a narrow
+   left column, entries on the right with dates right-aligned.
+   --------------------------------------------------------------- */
+.cv-name { display: none; }
+.cv-section {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  column-gap: 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--bs-border-color);
+}
+.cv-heading {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+  margin: 0.2rem 0 0.75rem;
+}
+.cv-body > :last-child { margin-bottom: 0; }
+.cv-entry { margin-bottom: 0.9rem; }
+.cv-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.cv-title { font-weight: 600; }
+.cv-date {
+  flex: none;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+.cv-line { color: var(--bs-secondary-color); }
+.cv-items { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+/* Paragraph lines (citations, presentations): hanging indent when wrapped */
+.cv-para { margin-bottom: 0.6rem; }
+.cv-pline {
+  display: block;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.cv-list { padding-left: 1.2rem; columns: 2; column-gap: 2rem; }
+
+@media (max-width: 767.98px) {
+  .cv-section { grid-template-columns: 1fr; }
+  .cv-entry-head { flex-direction: column; gap: 0; }
+  .cv-list { columns: 1; }
+}
+
+/* ---------------------------------------------------------------
+   Print (CV "Save as PDF"): black on white whatever the theme,
+   no navigation, compact type.
+   --------------------------------------------------------------- */
+@media print {
+  @page { size: letter; margin: 0.6in 0.65in; }
+  html[data-bs-theme] {
+    --bs-body-bg: #fff;
+    --bs-body-color: #000;
+    --bs-emphasis-color: #000;
+    --bs-secondary-color: #444;
+    --bs-border-color: #bbb;
+    --accent: #000;
+    --bs-link-color: #000;
+    --bs-link-color-rgb: 0, 0, 0;
+    --bs-link-hover-color: #000;
+  }
+  body { font-size: 10pt; line-height: 1.4; background: #fff; transition: none; }
+  nav, footer, .cv-toolbar { display: none !important; }
+  main.container { max-width: none; margin: 0 !important; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  .cv-name {
+    display: block;
+    font-size: 22pt;
+    margin: 0 0 0.6rem;
+  }
+  .cv-section {
+    grid-template-columns: 8.5rem 1fr;
+    column-gap: 1.25rem;
+    padding: 0.6rem 0;
+  }
+  .cv-heading { font-size: 8pt; margin-top: 0.15rem; }
+  .cv-entry { margin-bottom: 0.5rem; break-inside: avoid; }
+  .cv-para { margin-bottom: 0.35rem; break-inside: avoid; }
+  .cv-list { columns: 2; }
+}

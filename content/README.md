@@ -7,6 +7,7 @@ terminal site both read them, so an edit here shows up in both places.
 | --- | --- | --- |
 | `about.md` | About (home) page | `about`, `cat about.txt` |
 | `research/*.md` | Research page | `cat research/<file>.md` |
+| `cv.md` | CV page (and its Save as PDF) | `cv`, `cat cv.md` |
 
 ## about.md
 
@@ -39,6 +40,33 @@ Author, A. (2026). Title. *Journal*, 1, 1–10. [[pdf]](/pubs/file.pdf)
 
 To add or reorder projects, edit `RESEARCH_FILES` at the top of
 `assets/content.js`.
+
+## cv.md
+
+```markdown
+# Your Name
+
+## Section name
+
+### Entry title | Place — 2024–present
+A detail line
+Another detail line
+- A bullet
+
+A paragraph, such as a citation. Each line stays on its own line.
+
+- A list outside an entry (shown in two columns)
+```
+
+- `## ...` starts a section; its name goes in the left column.
+- `### ...` starts an entry. Text after the last ` — ` (space, em dash,
+  space) is the date, shown on the right. The entry runs until the next
+  heading: each line under it is a detail line, `- ` lines are bullets.
+- Outside entries, paragraphs are separated by blank lines, and each line
+  stays on its own line (no joining), so contact lines can be stacked.
+
+To make the PDF, open the CV page and click Save as PDF (it opens the print
+dialog; choose Save as PDF there).
 
 ## Inline formatting
 

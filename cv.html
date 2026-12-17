@@ -46,25 +46,22 @@
   </nav>
 
   <main class="container my-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="cv-toolbar d-flex justify-content-between align-items-center mb-4">
       <h1 class="display-5">CV</h1>
-      <a href="/assets/Buchovecky_S2025_CV.pdf" class="btn btn-outline-primary btn-sm" target="_blank">
-        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+      <button type="button" id="cv-print" class="btn btn-outline-primary btn-sm">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
           <path
             d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
           <path
             d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
         </svg>
-        Download PDF
-      </a>
+        Save as PDF
+      </button>
     </div>
 
-    <div class="pdf-container mb-4">
-      <iframe src="/assets/Buchovecky_S2025_CV.pdf" width="100%" height="800px"
-        title="Ben Buchovecky CV">
-      </iframe>
-    </div>
-
+    <!-- Filled from content/cv.md by the script at the bottom of this page. -->
+    <article id="cv" class="cv" aria-busy="true"></article>
+    <noscript><p>Read my CV in <a href="/content/cv.md">cv.md</a>.</p></noscript>
   </main>
   <footer class="py-4 border-top mt-5">
     <div class="container small text-body-secondary text-center">
@@ -82,6 +79,70 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/content.js"></script>
+  <script>
+    (() => {
+      const SC = window.SiteContent;
+      const host = document.getElementById('cv');
+      const el = (tag, cls, tokens) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (tokens) e.append(SC.render(tokens));
+        return e;
+      };
+      // A paragraph: each line on its own line, with a hanging indent if it wraps.
+      const lines = (list) => {
+        const p = el('p', 'cv-para');
+        list.forEach((t) => p.append(el('span', 'cv-pline', t)));
+        return p;
+      };
+      const list = (cls, items) => {
+        const ul = el('ul', cls);
+        items.forEach((t) => ul.append(el('li', null, t)));
+        return ul;
+      };
+
+      function block(b) {
+        if (b.type === 'para') return lines(b.lines);
+        if (b.type === 'list') return list('cv-list', b.items);
+        const e = el('div', 'cv-entry');
+        const head = el('div', 'cv-entry-head');
+        head.append(el('span', 'cv-title', b.title));
+        if (b.date) head.append(el('span', 'cv-date', b.date));
+        e.append(head);
+        b.lines.forEach((t) => e.append(el('div', 'cv-line', t)));
+        if (b.items.length) e.append(list('cv-items', b.items));
+        return e;
+      }
+
+      SC.loadCV().then((cv) => {
+        if (cv.name) {
+          const name = document.createElement('h1');
+          name.className = 'cv-name';
+          name.textContent = cv.name;
+          host.append(name);
+        }
+        cv.sections.forEach((sec) => {
+          const s = el('section', 'cv-section');
+          const heading = el('h2', 'cv-heading');
+          heading.textContent = sec.heading || '';
+          const body = el('div', 'cv-body');
+          sec.blocks.forEach((b) => body.append(block(b)));
+          s.append(heading, body);
+          host.append(s);
+        });
+      }, () => {
+        host.innerHTML = '<p>Could not load the CV. <a href="/content/cv.md">Read it here.</a></p>';
+      }).finally(() => host.removeAttribute('aria-busy'));
+
+      // "Save as PDF" opens the print dialog; the print styles in style.css
+      // lay the page out as a document. The title becomes the PDF's file name.
+      const title = document.title;
+      window.addEventListener('beforeprint', () => { document.title = 'Buchovecky CV'; });
+      window.addEventListener('afterprint', () => { document.title = title; });
+      document.getElementById('cv-print').addEventListener('click', () => window.print());
+    })();
+  </script>
 
 </body>
 

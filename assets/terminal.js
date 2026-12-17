@@ -11,7 +11,7 @@
   const chips = document.getElementById('term-chips');
 
   const EMAIL = ['bbucho', 'uw.edu'].join('@');
-  const CV_URL = '/assets/Buchovecky_S2025_CV.pdf';
+  const CV_URL = '/cv.html'; // printable CV page (Save as PDF)
   const GRL_URL = '/pubs/buchovecky2023_so_predict.pdf';
   const JCLI_URL = '/pubs/buchovecky2026_ppe_et_precip.pdf';
 
@@ -84,7 +84,7 @@
   // Virtual file system
   // ---------------------------------------------------------------
   const FS = {
-    '~': ['about.txt', 'research/', 'papers/', 'cv.pdf', 'contact.txt', 'ben.nc', 'research.sh'],
+    '~': ['about.txt', 'research/', 'papers/', 'cv.md', 'contact.txt', 'ben.nc', 'research.sh'],
     '~/research': window.SiteContent.research.files,
     '~/papers': ['buchovecky2026_jcli.pdf', 'buchovecky2023_grl.pdf'],
   };
@@ -92,7 +92,7 @@
   const FILES = {
     '~/about.txt': () => showAbout(),
     '~/contact.txt': () => showContact(),
-    '~/cv.pdf': () => openUrl(CV_URL, 'cv.pdf'),
+    '~/cv.md': () => showCV(),
     '~/ben.nc': () => {
       err('cat: ben.nc: binary file (NetCDF)');
       dim(['try ', { cmd: 'ncdump -h ben.nc' }]);
@@ -132,7 +132,7 @@
   // Text shared with the plain site lives in markdown under content/
   // (see assets/content.js). Output goes in a box added right away, so it
   // keeps its place even though the file loads asynchronously.
-  function mdBlock(path, fill) {
+  function mdBlock(path, fill, loader = window.SiteContent.load) {
     const box = block(h('div'));
     const add = (cls, ...nodes) => {
       const d = h('div', 'ln' + (cls ? ' ' + cls : ''));
@@ -140,7 +140,7 @@
       box.append(d);
     };
     const md = (tokens) => window.SiteContent.render(tokens, link);
-    window.SiteContent.load(path).then((r) => fill(r, add, md), () => {
+    loader(path).then((r) => fill(r, add, md), () => {
       add('ln-err', 'cat: ' + path.replace(/^about\.md$/, 'about.txt') + ': could not be read (try reloading the page)');
     }).then(() => {
       if (box === out.lastElementChild) scrollToEnd();
@@ -166,6 +166,29 @@
       grid.append(h('span', 'ln-dim', k), v);
     });
     block(grid);
+  }
+
+  function showCV() {
+    mdBlock('cv.md', (cv, add, md) => {
+      add('prompt-user', '# ' + cv.name);
+      cv.sections.forEach((sec) => {
+        add('');
+        if (sec.heading) add('prompt-user', '## ' + sec.heading);
+        sec.blocks.forEach((b) => {
+          if (b.type === 'para') b.lines.forEach((t) => add('para', md(t)));
+          else if (b.type === 'list') b.items.forEach((t) => add('ln-dim', '  · ', md(t)));
+          else {
+            const date = h('span', 'ln-dim');
+            if (b.date) date.append('  ·  ', md(b.date));
+            add(null, md(b.title), date);
+            b.lines.forEach((t) => add('ln-dim', '  ', md(t)));
+            b.items.forEach((t) => add('ln-dim', '    · ', md(t)));
+          }
+        });
+      });
+      add('');
+      add('ln-dim', 'printable version: ', link(CV_URL, 'cv.html'), ' (Save as PDF)');
+    }, () => window.SiteContent.loadCV());
   }
 
   function showResearch(file) {
@@ -251,7 +274,7 @@
   const HELP = [
     ['about', 'who I am'],
     ['research', 'what I work on'],
-    ['cv', 'open my CV (PDF)'],
+    ['cv', 'my CV (printable PDF on the plain site)'],
     ['contact', 'email, GitHub, Scholar, LinkedIn'],
     ['ls', 'list files (also cd, cat, open, pwd)'],
     ['ncdump -h ben.nc', 'metadata, the NetCDF way'],
@@ -310,7 +333,7 @@
       listDir('~/research');
       dim('click a file, or cat it');
     },
-    cv: () => openUrl(CV_URL, 'cv.pdf'),
+    cv: () => showCV(),
     contact: showContact,
     email: () => {
       window.location.href = 'mailto:' + EMAIL;
@@ -491,6 +514,7 @@
 
   // Fetch the shared markdown early so about/cat print without a wait.
   window.SiteContent.load('about.md').catch(() => {});
+  window.SiteContent.loadCV().catch(() => {});
   window.SiteContent.research.loadAll().catch(() => {});
 
   renderPrompt(promptEl, cwd);

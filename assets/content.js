@@ -1,6 +1,7 @@
 // Site text, shared by the plain site and the terminal.
 // The text lives in markdown files under content/ (format: content/README.md):
-// about.md for the About page, research/*.md for the Research page.
+// about.md for the About page, research/*.md for the Research page, cv.md
+// for the CV page.
 // This file loads and parses them; each page renders the parsed result.
 (() => {
   // Research projects in display order. Add a file name here to add one.
@@ -70,16 +71,79 @@
     return entry;
   }
 
+  // Parse the CV into
+  // { name, sections: [{ heading, blocks }] } where a block is one of
+  //   { type: 'entry', title, date, lines, items }  from '### Title — date'
+  //   { type: 'para', lines }                       text; each line kept as a line
+  //   { type: 'list', items }                       '- ' items
+  // An entry runs until the next heading. Lines, items, title and date are
+  // inline tokens (date may be null).
+  function parseCV(md) {
+    const cv = { name: '', sections: [] };
+    let section = null;
+    let entry = null;
+    let open = null; // the para or list block being filled outside an entry
+    const ensureSection = () => {
+      if (!section) {
+        section = { heading: null, blocks: [] };
+        cv.sections.push(section);
+      }
+      return section;
+    };
+    md.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n').forEach((raw) => {
+      const ln = raw.trim();
+      let m;
+      if (!ln) { open = null; return; }
+      if ((m = ln.match(/^#\s+(.*)$/))) {
+        cv.name = m[1];
+        entry = open = null;
+      } else if ((m = ln.match(/^##\s+(.*)$/))) {
+        section = { heading: m[1], blocks: [] };
+        cv.sections.push(section);
+        entry = open = null;
+      } else if ((m = ln.match(/^###\s+(.*)$/))) {
+        const cut = m[1].lastIndexOf(' — ');
+        entry = {
+          type: 'entry',
+          title: parseInline(cut >= 0 ? m[1].slice(0, cut) : m[1]),
+          date: cut >= 0 ? parseInline(m[1].slice(cut + 3)) : null,
+          lines: [],
+          items: [],
+        };
+        ensureSection().blocks.push(entry);
+        open = null;
+      } else if ((m = ln.match(/^[-*+]\s+(.*)$/))) {
+        if (entry) entry.items.push(parseInline(m[1]));
+        else {
+          if (!open || open.type !== 'list') {
+            open = { type: 'list', items: [] };
+            ensureSection().blocks.push(open);
+          }
+          open.items.push(parseInline(m[1]));
+        }
+      } else if (entry) {
+        entry.lines.push(parseInline(ln));
+      } else {
+        if (!open || open.type !== 'para') {
+          open = { type: 'para', lines: [] };
+          ensureSection().blocks.push(open);
+        }
+        open.lines.push(parseInline(ln));
+      }
+    });
+    return cv;
+  }
+
   const cache = {};
   // path is relative to content/, e.g. 'about.md' or 'research/evapotranspiration.md'.
-  function load(path) {
+  function load(path, parser = parse) {
     if (!cache[path]) {
       cache[path] = fetch(DIR + path)
         .then((r) => {
           if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
           return r.text();
         })
-        .then(parse);
+        .then(parser);
       cache[path].catch(() => { delete cache[path]; });
     }
     return cache[path];
@@ -118,7 +182,9 @@
   window.SiteContent = {
     url: (path) => DIR + path,
     load,
+    loadCV: () => load('cv.md', parseCV),
     parse,
+    parseCV,
     render,
     research: {
       files: RESEARCH_FILES.slice(),
