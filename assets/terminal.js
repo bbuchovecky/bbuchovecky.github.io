@@ -141,33 +141,17 @@
     };
     const md = (tokens) => window.SiteContent.render(tokens, link);
     window.SiteContent.load(path).then((r) => fill(r, add, md), () => {
-      add('ln-err', 'cat: ' + path + ': could not be read (try reloading the page)');
+      add('ln-err', 'cat: ' + path.replace(/^about\.md$/, 'about.txt') + ': could not be read (try reloading the page)');
     }).then(() => {
       if (box === out.lastElementChild) scrollToEnd();
     });
   }
 
   function showAbout() {
-    para(
-      'I am a PhD student in the ',
-      { href: 'https://atmos.uw.edu/', label: 'Department of Atmospheric and Climate Science' },
-      ' at the University of Washington, advised by ',
-      { href: 'https://www.atmos.washington.edu/~aswann/LabWebsitePublic/', label: 'Abby Swann' },
-      '. I am interested in how terrestrial ecosystems modulate climate, with a focus on evapotranspiration. ',
-      'I run large ensembles of climate model simulations with ',
-      { href: 'https://www.cesm.ucar.edu/models/cesm2', label: 'CESM2' },
-      ' to quantify the influence of land surface processes on precipitation and temperature extremes.'
-    );
-    para(
-      'Before UW I earned a B.A. in Geosciences at Princeton. I worked with ',
-      { href: 'https://gmacgilchrist.github.io/', label: 'Graeme MacGilchrist' }, ', ',
-      { href: 'https://www.gfdl.noaa.gov/mitch-bushuk/', label: 'Mitch Bushuk' }, ', and ',
-      { href: 'https://www.ahaumann.net/', label: 'Alexander Haumann' },
-      ' on the predictability of Southern Ocean phytoplankton blooms, and with ',
-      { href: 'https://vecchi.princeton.edu/', label: 'Gabe Vecchi' },
-      ' on how the plant physiological response to CO₂ affects tropical precipitation.'
-    );
-    dim(['next: ', { cmd: 'ls research' }, '  ', { cmd: 'cv' }]);
+    mdBlock('about.md', (r, add, md) => {
+      r.body.forEach((p) => add('para', md(p)));
+      add('ln-dim', inline(['next: ', { cmd: 'ls research' }, '  ', { cmd: 'cv' }]));
+    });
   }
 
   function showContact() {
@@ -505,7 +489,8 @@
     chips.append(b);
   });
 
-  // Fetch the shared markdown early so cat prints without a wait.
+  // Fetch the shared markdown early so about/cat print without a wait.
+  window.SiteContent.load('about.md').catch(() => {});
   window.SiteContent.research.loadAll().catch(() => {});
 
   renderPrompt(promptEl, cwd);

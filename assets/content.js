@@ -1,6 +1,6 @@
 // Site text, shared by the plain site and the terminal.
 // The text lives in markdown files under content/ (format: content/README.md):
-// research/*.md for the Research page.
+// about.md for the About page, research/*.md for the Research page.
 // This file loads and parses them; each page renders the parsed result.
 (() => {
   // Research projects in display order. Add a file name here to add one.

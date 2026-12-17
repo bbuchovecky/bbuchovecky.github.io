@@ -102,12 +102,9 @@
     <section class="row g-4 align-items-start">
       <div class="col-lg-8 prose">
         <h2 class="visually-hidden">About Ben Buchovecky</h2>
-        <p>
-          I am a PhD student in the <a href="https://atmos.uw.edu/" target="_blank" rel="noopener noreferrer">Department of Atmospheric and Climate Science</a> at the University of Washington advised by <a href="https://www.atmos.washington.edu/~aswann/LabWebsitePublic/" target="_blank" rel="noopener noreferrer">Abby Swann</a>. I am interested in how terrestrial ecosystems modulate climate, with a focus on evapotranspiration. For my research, I run large ensembles of climate model simulations with <a href="https://www.cesm.ucar.edu/models/cesm2" target="_blank" rel="noopener noreferrer">CESM2</a> to quantify the influence of land surface processes on precipitation and temperature extremes.
-        </p>
-        <p>
-          I completed my undergraduate studies at Princeton University where I earned a B.A. in Geosciences. During my junior year, I collaborated with <a href="https://gmacgilchrist.github.io/" target="_blank" rel="noopener noreferrer">Graeme MacGilchrist</a>, <a href="https://www.gfdl.noaa.gov/mitch-bushuk/" target="_blank" rel="noopener noreferrer">Mitch Bushuk</a>, and <a href="https://www.ahaumann.net/" target="_blank" rel="noopener noreferrer">Alexander Haumann</a> to quantify the potential predictability of Southern Ocean phytoplankton blooms. For my senior thesis, I worked with <a href="https://vecchi.princeton.edu/" target="_blank" rel="noopener noreferrer">Gabe Vecchi</a> to study how the physiological response of vegetation to increased CO<sub>2</sub> influences tropical precipitation.
-        </p>
+        <!-- Filled from content/about.md by the script at the bottom of this page. -->
+        <div id="about-text" aria-busy="true"></div>
+        <noscript><p>Read my bio in <a href="/content/about.md">about.md</a>.</p></noscript>
         <p>
           You can view my CV <a href="/cv.html">here</a>.
         </p>
@@ -165,6 +162,21 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/content.js"></script>
+  <script>
+    (() => {
+      const host = document.getElementById('about-text');
+      window.SiteContent.load('about.md').then((r) => {
+        r.body.forEach((tokens) => {
+          const p = document.createElement('p');
+          p.append(window.SiteContent.render(tokens));
+          host.append(p);
+        });
+      }, () => {
+        host.innerHTML = '<p>Could not load this text. <a href="/content/about.md">Read it here.</a></p>';
+      }).finally(() => host.removeAttribute('aria-busy'));
+    })();
+  </script>
 
 </body>
 

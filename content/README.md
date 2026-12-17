@@ -5,7 +5,12 @@ terminal site both read them, so an edit here shows up in both places.
 
 | File | Plain site | Terminal |
 | --- | --- | --- |
+| `about.md` | About (home) page | `about`, `cat about.txt` |
 | `research/*.md` | Research page | `cat research/<file>.md` |
+
+## about.md
+
+Plain paragraphs separated by blank lines. Inline formatting works (see below).
 
 ## research/*.md
 
