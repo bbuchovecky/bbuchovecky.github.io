@@ -13,6 +13,7 @@
   const EMAIL = ['bbucho', 'uw.edu'].join('@');
   const CV_URL = '/assets/Buchovecky_S2025_CV.pdf';
   const GRL_URL = '/pubs/buchovecky2023_so_predict.pdf';
+  const JCLI_URL = '/pubs/buchovecky2026_ppe_et_precip.pdf';
 
   let cwd = '~';
   const history = [];
@@ -86,7 +87,7 @@
     '~': ['about.txt', 'research/', 'figures/', 'papers/', 'cv.pdf', 'contact.txt', 'ben.nc', 'research.sh'],
     '~/research': ['evapotranspiration.md', 'co2-plants-itcz.md', 'phytoplankton-predictability.md'],
     '~/figures': ['et.fig', 'ensemble.fig'],
-    '~/papers': ['buchovecky2023_grl.pdf'],
+    '~/papers': ['buchovecky2026_jcli.pdf', 'buchovecky2023_grl.pdf'],
   };
 
   const FILES = {
@@ -103,6 +104,7 @@
     '~/research/phytoplankton-predictability.md': () => showResearch('phyto'),
     '~/figures/et.fig': () => plot('et'),
     '~/figures/ensemble.fig': () => plot('ensemble'),
+    '~/papers/buchovecky2026_jcli.pdf': () => openUrl(JCLI_URL, 'buchovecky2026_jcli.pdf'),
     '~/papers/buchovecky2023_grl.pdf': () => openUrl(GRL_URL, 'buchovecky2023_grl.pdf'),
   };
 
@@ -180,6 +182,14 @@
         '“A New Coupled PPE Under Transient Forcing to Quantify Drivers of ET”, CESM Land Model & Biogeochemistry Working Group, NCAR, 2025 (talk)',
         '“Precipitation Over Land Decreases with Evapotranspiration-Driven Warming”, AGU Annual Meeting, 2024 (invited talk)',
       ],
+      paper: [
+        'Buchovecky, B. G., Lambert, F. H., Zarakas, C. M., Laguë, M. M., Koven, C. D., Fung, I. Y., Bonan, D. B., & Swann, A. L. S. (2026). ',
+        'Reduced evapotranspiration decreases land precipitation despite enhanced moisture convergence: ',
+        'Insights from perturbed parameter ensembles of Earth system models. ',
+        h('em', null, 'Journal of Climate'), ', 39, 6939–6954. ',
+        { href: 'https://doi.org/10.1175/JCLI-D-25-0739.1', label: '[doi]' }, ' ',
+        { href: JCLI_URL, label: '[pdf]' },
+      ],
       fig: 'et',
     },
     itcz: {
@@ -201,7 +211,12 @@
         'Using perfect-model experiments with GFDL-ESM2M, I quantified seasonal-to-decadal predictability ',
         'and traced how it propagates from sea ice to biogeochemical fields.',
       ],
-      paper: true,
+      paper: [
+        'Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). ',
+        'Potential predictability of the spring bloom in the Southern Ocean sea ice zone. ',
+        h('em', null, 'Geophysical Research Letters'), ', 50, e2023GL105139. ',
+        { href: GRL_URL, label: '[pdf]' },
+      ],
       fig: 'ensemble',
     },
   };
@@ -212,14 +227,7 @@
     dim(r.meta);
     para(...r.body);
     if (r.talks) r.talks.forEach((t) => dim('  · ' + t));
-    if (r.paper) {
-      para(
-        'Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). ',
-        'Potential predictability of the spring bloom in the Southern Ocean sea ice zone. ',
-        h('em', null, 'Geophysical Research Letters'), ', 50, e2023GL105139. ',
-        { href: GRL_URL, label: '[pdf]' }
-      );
-    }
+    if (r.paper) para(...r.paper);
     dim(['related figure: ', { cmd: 'plot ' + r.fig }]);
   }
 
