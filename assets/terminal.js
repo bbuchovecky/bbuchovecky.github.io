@@ -85,7 +85,7 @@
   // ---------------------------------------------------------------
   const FS = {
     '~': ['about.txt', 'research/', 'papers/', 'cv.pdf', 'contact.txt', 'ben.nc', 'research.sh'],
-    '~/research': ['evapotranspiration.md', 'co2-plants-itcz.md', 'phytoplankton-predictability.md'],
+    '~/research': window.SiteContent.research.files,
     '~/papers': ['buchovecky2026_jcli.pdf', 'buchovecky2023_grl.pdf'],
   };
 
@@ -98,12 +98,12 @@
       dim(['try ', { cmd: 'ncdump -h ben.nc' }]);
     },
     '~/research.sh': () => showScript(),
-    '~/research/evapotranspiration.md': () => showResearch('et'),
-    '~/research/co2-plants-itcz.md': () => showResearch('itcz'),
-    '~/research/phytoplankton-predictability.md': () => showResearch('phyto'),
     '~/papers/buchovecky2026_jcli.pdf': () => openUrl(JCLI_URL, 'buchovecky2026_jcli.pdf'),
     '~/papers/buchovecky2023_grl.pdf': () => openUrl(GRL_URL, 'buchovecky2023_grl.pdf'),
   };
+  window.SiteContent.research.files.forEach((f) => {
+    FILES['~/research/' + f] = () => showResearch(f);
+  });
 
   function resolve(path) {
     if (!path || path === '~' || path === '/') return '~';
@@ -129,6 +129,24 @@
   // ---------------------------------------------------------------
   // Content
   // ---------------------------------------------------------------
+  // Text shared with the plain site lives in markdown under content/
+  // (see assets/content.js). Output goes in a box added right away, so it
+  // keeps its place even though the file loads asynchronously.
+  function mdBlock(path, fill) {
+    const box = block(h('div'));
+    const add = (cls, ...nodes) => {
+      const d = h('div', 'ln' + (cls ? ' ' + cls : ''));
+      d.append(...nodes);
+      box.append(d);
+    };
+    const md = (tokens) => window.SiteContent.render(tokens, link);
+    window.SiteContent.load(path).then((r) => fill(r, add, md), () => {
+      add('ln-err', 'cat: ' + path + ': could not be read (try reloading the page)');
+    }).then(() => {
+      if (box === out.lastElementChild) scrollToEnd();
+    });
+  }
+
   function showAbout() {
     para(
       'I am a PhD student in the ',
@@ -166,62 +184,16 @@
     block(grid);
   }
 
-  const RESEARCH = {
-    et: {
-      title: 'Evapotranspiration and climate',
-      meta: 'PhD research · Ecoclimate Lab, University of Washington · 2023–present',
-      body: [
-        'How much does the water plants and soils return to the atmosphere shape the climate we feel? ',
-        'I run perturbed-parameter ensembles of CESM2, varying land model parameters to push evapotranspiration (ET) up or down, ',
-        'and trace the response through temperature, precipitation and their extremes.',
-      ],
-      talks: [
-        '“A New Coupled PPE Under Transient Forcing to Quantify Drivers of ET”, CESM Land Model & Biogeochemistry Working Group, NCAR, 2025 (talk)',
-        '“Precipitation Over Land Decreases with Evapotranspiration-Driven Warming”, AGU Annual Meeting, 2024 (invited talk)',
-      ],
-      paper: [
-        'Buchovecky, B. G., Lambert, F. H., Zarakas, C. M., Laguë, M. M., Koven, C. D., Fung, I. Y., Bonan, D. B., & Swann, A. L. S. (2026). ',
-        'Reduced evapotranspiration decreases land precipitation despite enhanced moisture convergence: ',
-        'Insights from perturbed parameter ensembles of Earth system models. ',
-        h('em', null, 'Journal of Climate'), ', 39, 6939–6954. ',
-        { href: 'https://doi.org/10.1175/JCLI-D-25-0739.1', label: '[doi]' }, ' ',
-        { href: JCLI_URL, label: '[pdf]' },
-      ],
-    },
-    itcz: {
-      title: 'Plant physiology, CO₂ and the ITCZ',
-      meta: 'Senior thesis · Vecchi Group, Princeton University · 2022–2023',
-      body: [
-        'Under higher CO₂, plants partly close their stomata and transpire less. ',
-        'I measured how this physiological response shifts tropical precipitation and the ITCZ across 13 CMIP6 models, ',
-        'quantified the interhemispheric energy imbalance behind it, and ran GFDL-AM2.5 experiments to look globally and regionally in Africa.',
-      ],
-      talks: ['Peter W. Stroh ’51 Environmental Thesis Prize, Princeton, 2023'],
-    },
-    phyto: {
-      title: 'Predictability of Southern Ocean phytoplankton blooms',
-      meta: 'Research internship · Princeton University & NOAA GFDL · 2021',
-      body: [
-        'How far ahead can we predict the spring bloom in the Southern Ocean sea-ice zone? ',
-        'Using perfect-model experiments with GFDL-ESM2M, I quantified seasonal-to-decadal predictability ',
-        'and traced how it propagates from sea ice to biogeochemical fields.',
-      ],
-      paper: [
-        'Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). ',
-        'Potential predictability of the spring bloom in the Southern Ocean sea ice zone. ',
-        h('em', null, 'Geophysical Research Letters'), ', 50, e2023GL105139. ',
-        { href: GRL_URL, label: '[pdf]' },
-      ],
-    },
-  };
-
-  function showResearch(key) {
-    const r = RESEARCH[key];
-    line(['# ', r.title], 'prompt-user');
-    dim(r.meta);
-    para(...r.body);
-    if (r.talks) r.talks.forEach((t) => dim('  · ' + t));
-    if (r.paper) para(...r.paper);
+  function showResearch(file) {
+    mdBlock('research/' + file, (r, add, md) => {
+      add('prompt-user', '# ' + r.title);
+      if (r.meta) add('ln-dim', md(r.meta));
+      r.body.forEach((p) => add('para', md(p)));
+      r.sections.forEach((sec) => {
+        sec.paras.forEach((p) => add('para', md(p)));
+        sec.items.forEach((it) => add('ln-dim', '  · ', md(it)));
+      });
+    });
   }
 
   function showScript() {
@@ -532,6 +504,9 @@
     b.dataset.cmd = c;
     chips.append(b);
   });
+
+  // Fetch the shared markdown early so cat prints without a wait.
+  window.SiteContent.research.loadAll().catch(() => {});
 
   renderPrompt(promptEl, cwd);
   line(['Ben Buchovecky · PhD student · Atmospheric and Climate Science · University of Washington'], 'prompt-user');

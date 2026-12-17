@@ -156,3 +156,16 @@ img { object-fit: cover; }
   background: rgba(var(--bs-emphasis-color-rgb), 0.08);
   text-decoration: none;
 }
+
+/* ---------------------------------------------------------------
+   Research page (entries come from content/research/*.md)
+   --------------------------------------------------------------- */
+.research-subhead {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+  margin: 1.25rem 0 0.5rem;
+}
+.prose ul { max-width: 68ch; }

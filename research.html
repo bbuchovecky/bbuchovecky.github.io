@@ -47,18 +47,15 @@
 
   <main class="container my-5">
     <h1 class="display-5">Research</h1>
-    <section class="mb-5">
-      <h2 class="h4">evapotranspiration-climate</h2>
-      <!-- <p>
-        [TODO]
-      </p> -->
-    </section>
-    <section class="mb-5">
-      <h2 class="h4">phytoplankton-predictability</h2>
-      <!-- <p>
-        [TODO]
-      </p> -->
-    </section>
+    <!-- Filled from content/research/*.md by the script at the bottom of this page. -->
+    <div id="research-entries" class="prose" aria-busy="true"></div>
+    <noscript>
+      <ul>
+        <li><a href="/content/research/evapotranspiration.md">Evapotranspiration and climate</a></li>
+        <li><a href="/content/research/co2-plants-itcz.md">Plant physiology, CO₂ and the ITCZ</a></li>
+        <li><a href="/content/research/phytoplankton-predictability.md">Predictability of Southern Ocean phytoplankton blooms</a></li>
+      </ul>
+    </noscript>
   </main>
   <footer class="py-4 border-top mt-5">
     <div class="container small text-body-secondary text-center">
@@ -76,6 +73,62 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/content.js"></script>
+  <script>
+    (() => {
+      const host = document.getElementById('research-entries');
+      const SC = window.SiteContent;
+      const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      };
+      const link = (href, label) => {
+        const a = el('a', null, label);
+        a.href = href;
+        if (/^https?:/.test(href)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        return a;
+      };
+      const md = (tokens) => SC.render(tokens, link);
+
+      // Append a <tag> holding rendered markdown tokens to parent.
+      const add = (parent, tag, cls, tokens) => {
+        const e = el(tag, cls);
+        e.append(md(tokens));
+        parent.append(e);
+      };
+
+      function entry(r) {
+        const sec = el('section', 'mb-5');
+        sec.append(el('h2', 'h4 mb-1', r.title));
+        if (r.meta) add(sec, 'p', 'small text-body-secondary mb-3', r.meta);
+        r.body.forEach((p) => add(sec, 'p', null, p));
+        r.sections.forEach((s) => {
+          if (s.heading) sec.append(el('h3', 'research-subhead', s.heading));
+          s.paras.forEach((p) => add(sec, 'p', null, p));
+          if (s.items.length) {
+            const ul = el('ul');
+            s.items.forEach((it) => add(ul, 'li', null, it));
+            sec.append(ul);
+          }
+        });
+        return sec;
+      }
+
+      SC.research.files.forEach((file) => {
+        const slot = host.appendChild(el('div'));
+        SC.research.load(file).then(
+          (r) => slot.replaceWith(entry(r)),
+          () => slot.replaceWith(el('p', 'text-body-secondary', 'Could not load ' + file + '.'))
+        );
+      });
+      SC.research.loadAll().finally(() => host.removeAttribute('aria-busy'));
+    })();
+  </script>
 
 </body>
 
