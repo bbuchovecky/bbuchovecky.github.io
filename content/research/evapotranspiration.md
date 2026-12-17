@@ -10,5 +10,6 @@ Buchovecky, B. G., Lambert, F. H., Zarakas, C. M., Laguë, M. M., Koven, C. D., 
 
 ## Talks
 
+- “Quantifying Evapotranspiration Across Structural and Parametric Uncertainty”, AGU Annual Meeting, 2026 (talk)
 - “A New Coupled PPE Under Transient Forcing to Quantify Drivers of ET”, CESM Land Model & Biogeochemistry Working Group, NCAR, 2025 (talk)
 - “Precipitation Over Land Decreases with Evapotranspiration-Driven Warming”, AGU Annual Meeting, 2024 (invited talk)

@@ -1,4 +1,4 @@
-# Plant physiology, CO₂ and the ITCZ
+# Plant physiology, CO₂, and the ITCZ
 
 *Senior thesis · Vecchi Group, Princeton University · 2022–2023*
 
