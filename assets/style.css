@@ -135,3 +135,24 @@ img { object-fit: cover; }
 /* Footer links: theme-aware muted color */
 .link-muted { color: var(--bs-secondary-color); }
 .link-muted:hover { color: var(--bs-body-color); }
+
+/* Link to the terminal version, beside the theme toggle */
+.term-link {
+  display: flex;
+  align-items: center;
+  border-radius: 0.25rem;
+}
+@media (min-width: 768px) {
+  .term-link { padding: 0.25rem 0.5rem !important; }
+}
+.term-link-icon {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.term-link:hover {
+  color: var(--accent);
+  background: rgba(var(--bs-emphasis-color-rgb), 0.08);
+  text-decoration: none;
+}

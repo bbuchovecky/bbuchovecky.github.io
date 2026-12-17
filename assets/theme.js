@@ -70,6 +70,16 @@
     }
   });
 
+  // Small API for other scripts (e.g. the terminal's `theme` command).
+  window.siteTheme = {
+    get: getMode,
+    set(mode) {
+      if (mode === 'auto') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', mode);
+      apply();
+    },
+  };
+
   // Follow OS changes while in auto mode.
   systemDark.addEventListener('change', () => {
     if (getMode() === 'auto') apply();
