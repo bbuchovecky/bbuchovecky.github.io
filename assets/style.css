@@ -1,33 +1,95 @@
-:root {
-  --accent: #0d6efd;
+/* ---------------------------------------------------------------
+   Theme colors
+   Light/dark switching is handled by Bootstrap 5.3's color modes:
+   assets/theme.js sets data-bs-theme="light" | "dark" on <html>.
+   --------------------------------------------------------------- */
+:root,
+[data-bs-theme="light"] {
+  --accent: #99169d;            /* 7.1:1 on white */
+  --accent-rgb: 153, 22, 157;
+  --accent-contrast: #ffffff;   /* text on an accent background */
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: var(--accent-rgb);
+  --bs-link-hover-color: var(--accent);
+  --bs-link-hover-color-rgb: var(--accent-rgb);
 }
-html { 
-  scroll-behavior: smooth; 
-  transition: background-color 0.3s ease, color 0.3s ease;
+[data-bs-theme="dark"] {
+  --accent: #d36fd8;            /* 6.5:1 on #0b0c10 */
+  --accent-rgb: 211, 111, 216;
+  --accent-contrast: #0b0c10;
+  --bs-body-bg: #0b0c10;
+  --bs-body-bg-rgb: 11, 12, 16;
+  --bs-body-color: #e6e6e6;
+  --bs-body-color-rgb: 230, 230, 230;
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: var(--accent-rgb);
+  --bs-link-hover-color: var(--accent);
+  --bs-link-hover-color-rgb: var(--accent-rgb);
 }
-/* body, h2, h3, h4, h5, h6 { 
-  font-family: 'Merriweather', Georgia, 'Times New Roman', Times, serif;
+
+/* ---------------------------------------------------------------
+   Typography
+   --------------------------------------------------------------- */
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
   font-weight: 400;
   transition: background-color 0.3s ease, color 0.3s ease;
-} */
-body, h2, h3, h4, h5, h6 { 
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  font-weight: 400;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
-h1, .navbar-brand { 
+h1, .navbar-brand, .navbar-nav .nav-link {
   font-family: 'EB Garamond', Georgia, 'Times New Roman', Times, serif;
+}
+h1, .navbar-brand {
   font-weight: 500;
   letter-spacing: 0.2px;
-  transition: color 0.3s ease;
 }
+.navbar-nav .nav-link { font-weight: 400; }
+
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------------
+   Layout: a narrower page so body text stays at a readable
+   line length (~65-75 characters).
+   --------------------------------------------------------------- */
+@media (min-width: 1200px) {
+  .container { max-width: 1080px; }
+}
+.prose p { max-width: 68ch; }
+
 img { object-fit: cover; }
 
-/* Social media icons styling */
+/* ---------------------------------------------------------------
+   Navigation
+   --------------------------------------------------------------- */
+.navbar-nav { align-items: center; }
+.navbar-nav .nav-item {
+  display: flex;
+  align-items: center;
+}
+.navbar-nav .nav-link.active {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+/* Theme toggle button */
+#theme-toggle {
+  border: none;
+  background: transparent;
+  color: var(--bs-body-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#theme-toggle:hover {
+  background: rgba(var(--bs-emphasis-color-rgb), 0.08);
+}
+
+/* ---------------------------------------------------------------
+   Social media icons
+   --------------------------------------------------------------- */
 .social-icons {
   max-width: 280px;
   margin: 0 auto;
@@ -39,152 +101,37 @@ img { object-fit: cover; }
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: rgba(var(--bs-emphasis-color-rgb), 0.06);
   transition: all 0.3s ease;
   text-decoration: none !important;
 }
 .social-icon-btn:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: rgba(var(--bs-emphasis-color-rgb), 0.14);
   transform: translateY(-2px);
 }
-.social-icon-btn img {
-  transition: opacity 0.3s ease;
-}
 
-/* Dark theme social icons */
-html[data-theme="dark"] .social-icon-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-html[data-theme="dark"] .social-icon-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-}
-
-/* System preference dark theme social icons */
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .social-icon-btn {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-  html:not([data-theme]) .social-icon-btn:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-}
-
-/* PDF embed styling */
+/* ---------------------------------------------------------------
+   CV page
+   --------------------------------------------------------------- */
 .pdf-container iframe {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.3s ease;
 }
 
-/* Download PDF button styling */
+/* Download PDF button */
 .btn-outline-primary {
-  border-color: #b719bd !important;
-  color: #b719bd !important;
-}
-.btn-outline-primary:hover,
-.btn-outline-primary:focus,
-.btn-outline-primary:active {
-  background-color: #b719bd !important;
-  border-color: #b719bd !important;
-  color: #ffffff !important;
-}
-
-/* Light theme (default) */
-body { background: #ffffff; color: #212529; }
-.navbar, footer, .border-bottom, .border-top { 
-  border-color: rgba(0,0,0,0.125) !important; 
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-.navbar-light .navbar-brand, .navbar-light .navbar-nav .nav-link { 
-  color: rgba(0,0,0,0.55); 
-  transition: color 0.3s ease;
-}
-.navbar-light .navbar-nav .nav-link.active { 
-  color: #b719bd; 
-  font-weight: bold; 
-  transition: color 0.3s ease;
-}
-a { 
-  color: #99169d; 
-  text-decoration: none; 
-  transition: color 0.3s ease;
-}
-a:hover { text-decoration: underline; }
-
-/* Navigation alignment */
-.navbar-nav {
-  align-items: center;
-}
-.navbar-nav .nav-item {
-  display: flex;
-  align-items: center;
-}
-.navbar-nav .nav-link {
-  font-family: 'EB Garamond', Georgia, 'Times New Roman', Times, serif;
-  font-weight: 400;
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--accent-contrast);
+  --bs-btn-hover-bg: var(--accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-color: var(--accent-contrast);
+  --bs-btn-active-bg: var(--accent);
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-focus-shadow-rgb: var(--accent-rgb);
 }
 
-/* Theme toggle button - remove outline */
-#theme-toggle { 
-  border: none !important; 
-  background: transparent !important; 
-  box-shadow: none !important; 
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: background-color 0.3s ease, color 0.3s ease !important;
-}
-#theme-toggle:focus { 
-  outline: none !important; 
-  box-shadow: none !important; 
-}
-#theme-toggle:hover { 
-  background: rgba(0,0,0,0.05) !important; 
-}
-
-/* Dark theme - manual toggle */
-html[data-theme="dark"] body { background: #0b0c10; color: #e6e6e6; }
-html[data-theme="dark"] .navbar { 
-  background-color: #0b0c10 !important; 
-  border-color: rgba(255,255,255,0.12) !important; 
-}
-html[data-theme="dark"] footer, 
-html[data-theme="dark"] .border-bottom, 
-html[data-theme="dark"] .border-top { border-color: rgba(255,255,255,0.12) !important; }
-html[data-theme="dark"] .navbar-light .navbar-brand, 
-html[data-theme="dark"] .navbar-light .navbar-nav .nav-link { color: #e6e6e6; }
-html[data-theme="dark"] .navbar-light .navbar-nav .nav-link.active { color: #b719bd; font-weight: bold; }
-html[data-theme="dark"] a { color: #b719bd; text-decoration: none; }
-html[data-theme="dark"] a:hover { text-decoration: underline; }
-html[data-theme="dark"] #theme-toggle { 
-  border: none !important; 
-  background: transparent !important; 
-  color: #e6e6e6 !important; 
-}
-html[data-theme="dark"] #theme-toggle:hover { 
-  background: rgba(255,255,255,0.1) !important; 
-}
-
-/* System preference fallback */
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) body { background: #0b0c10; color: #e6e6e6; }
-  html:not([data-theme]) .navbar { 
-    background-color: #0b0c10 !important; 
-    border-color: rgba(255,255,255,0.12) !important; 
-  }
-  html:not([data-theme]) footer, 
-  html:not([data-theme]) .border-bottom, 
-  html:not([data-theme]) .border-top { border-color: rgba(255,255,255,0.12) !important; }
-  html:not([data-theme]) .navbar-light .navbar-brand, 
-  html:not([data-theme]) .navbar-light .navbar-nav .nav-link { color: #e6e6e6; }
-  html:not([data-theme]) .navbar-light .navbar-nav .nav-link.active { color: #b719bd; font-weight: bold; }
-  html:not([data-theme]) a { color: #b719bd; text-decoration: none; }
-  html:not([data-theme]) a:hover { text-decoration: underline; }
-  html:not([data-theme]) #theme-toggle { 
-    border: none !important; 
-    background: transparent !important; 
-    color: #e6e6e6 !important; 
-  }
-  html:not([data-theme]) #theme-toggle:hover { 
-    background: rgba(255,255,255,0.1) !important;
-  }
-}
+/* Footer links: theme-aware muted color */
+.link-muted { color: var(--bs-secondary-color); }
+.link-muted:hover { color: var(--bs-body-color); }
