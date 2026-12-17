@@ -84,9 +84,8 @@
   // Virtual file system
   // ---------------------------------------------------------------
   const FS = {
-    '~': ['about.txt', 'research/', 'figures/', 'papers/', 'cv.pdf', 'contact.txt', 'ben.nc', 'research.sh'],
+    '~': ['about.txt', 'research/', 'papers/', 'cv.pdf', 'contact.txt', 'ben.nc', 'research.sh'],
     '~/research': ['evapotranspiration.md', 'co2-plants-itcz.md', 'phytoplankton-predictability.md'],
-    '~/figures': ['et.fig', 'ensemble.fig'],
     '~/papers': ['buchovecky2026_jcli.pdf', 'buchovecky2023_grl.pdf'],
   };
 
@@ -102,8 +101,6 @@
     '~/research/evapotranspiration.md': () => showResearch('et'),
     '~/research/co2-plants-itcz.md': () => showResearch('itcz'),
     '~/research/phytoplankton-predictability.md': () => showResearch('phyto'),
-    '~/figures/et.fig': () => plot('et'),
-    '~/figures/ensemble.fig': () => plot('ensemble'),
     '~/papers/buchovecky2026_jcli.pdf': () => openUrl(JCLI_URL, 'buchovecky2026_jcli.pdf'),
     '~/papers/buchovecky2023_grl.pdf': () => openUrl(GRL_URL, 'buchovecky2023_grl.pdf'),
   };
@@ -152,7 +149,7 @@
       { href: 'https://vecchi.princeton.edu/', label: 'Gabe Vecchi' },
       ' on how the plant physiological response to CO₂ affects tropical precipitation.'
     );
-    dim(['next: ', { cmd: 'ls research' }, '  ', { cmd: 'figures' }, '  ', { cmd: 'cv' }]);
+    dim(['next: ', { cmd: 'ls research' }, '  ', { cmd: 'cv' }]);
   }
 
   function showContact() {
@@ -190,7 +187,6 @@
         { href: 'https://doi.org/10.1175/JCLI-D-25-0739.1', label: '[doi]' }, ' ',
         { href: JCLI_URL, label: '[pdf]' },
       ],
-      fig: 'et',
     },
     itcz: {
       title: 'Plant physiology, CO₂ and the ITCZ',
@@ -201,7 +197,6 @@
         'quantified the interhemispheric energy imbalance behind it, and ran GFDL-AM2.5 experiments to look globally and regionally in Africa.',
       ],
       talks: ['Peter W. Stroh ’51 Environmental Thesis Prize, Princeton, 2023'],
-      fig: 'et',
     },
     phyto: {
       title: 'Predictability of Southern Ocean phytoplankton blooms',
@@ -217,7 +212,6 @@
         h('em', null, 'Geophysical Research Letters'), ', 50, e2023GL105139. ',
         { href: GRL_URL, label: '[pdf]' },
       ],
-      fig: 'ensemble',
     },
   };
 
@@ -228,7 +222,6 @@
     para(...r.body);
     if (r.talks) r.talks.forEach((t) => dim('  · ' + t));
     if (r.paper) para(...r.paper);
-    dim(['related figure: ', { cmd: 'plot ' + r.fig }]);
   }
 
   function showScript() {
@@ -302,7 +295,6 @@
   const HELP = [
     ['about', 'who I am'],
     ['research', 'what I work on'],
-    ['figures', 'interactive figures'],
     ['cv', 'open my CV (PDF)'],
     ['contact', 'email, GitHub, Scholar, LinkedIn'],
     ['ls', 'list files (also cd, cat, open, pwd)'],
@@ -329,7 +321,6 @@
       const label = name;
       let c;
       if (name.endsWith('/')) c = 'ls ' + shown;
-      else if (name.endsWith('.fig')) c = 'plot ' + name.replace('.fig', '');
       else if (name === 'ben.nc') c = 'ncdump -h ' + shown;
       else if (name.endsWith('.pdf')) c = 'open ' + shown;
       else c = 'cat ' + shown;
@@ -362,10 +353,6 @@
     research: () => {
       listDir('~/research');
       dim('click a file, or cat it');
-    },
-    figures: () => {
-      listDir('~/figures');
-      dim(['click one, or ', { cmd: 'plot et' }, ' / ', { cmd: 'plot ensemble' }]);
     },
     cv: () => openUrl(CV_URL, 'cv.pdf'),
     contact: showContact,
@@ -402,14 +389,6 @@
       else if (isDir(target)) listDir(target);
       else err('open: ' + args[0] + ': No such file or directory');
     },
-    plot: (args) => {
-      const name = (args[0] || '').replace(/\.fig$/, '').replace(/^.*\//, '');
-      if (name === 'et' || name === 'ensemble') plot(name);
-      else {
-        err('plot: ' + (args[0] ? 'unknown figure ' + args[0] : 'which figure?'));
-        dim(['available: ', { cmd: 'plot et' }, '  ', { cmd: 'plot ensemble' }]);
-      }
-    },
     ncdump: (args) => {
       const file = args.filter((a) => !a.startsWith('-'))[0];
       if (!file) return err('usage: ncdump -h ben.nc');
@@ -433,15 +412,6 @@
       setTimeout(() => { window.location.href = '/'; }, 400);
     },
   };
-
-  // A figure is taller than the window: after it draws, scroll so its top
-  // is in view instead of jumping to the bottom of the output.
-  let scrollTarget = null;
-  function plot(name) {
-    const fig = name === 'et' ? window.Figures.et() : window.Figures.ensemble();
-    block(fig);
-    scrollTarget = fig;
-  }
 
   // ---------------------------------------------------------------
   // Running commands
@@ -468,17 +438,7 @@
         dim(['type ', { cmd: 'help' }, ' for a list of commands']);
       }
     }
-    const target = scrollTarget;
-    scrollTarget = null;
-    const settle = () => {
-      if (!target) return scrollToEnd();
-      // Show the command line that produced the figure, then the figure.
-      const prev = target.previousElementSibling || target;
-      body.scrollTop += prev.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
-    };
-    settle();
-    // Figures draw once they can measure their width; settle again after.
-    requestAnimationFrame(() => requestAnimationFrame(settle));
+    scrollToEnd();
   }
 
   // ---------------------------------------------------------------
@@ -496,8 +456,7 @@
       const dirPart = slash >= 0 ? last.slice(0, slash + 1) : '';
       const base = slash >= 0 ? last.slice(slash + 1) : last;
       const dir = resolve(dirPart || '.');
-      if (tokens[0] === 'plot') options = ['et', 'ensemble'].filter((f) => f.startsWith(last));
-      else if (tokens[0] === 'theme') options = ['auto', 'light', 'dark'].filter((f) => f.startsWith(last));
+      if (tokens[0] === 'theme') options = ['auto', 'light', 'dark'].filter((f) => f.startsWith(last));
       else options = isDir(dir) ? FS[dir].filter((n) => n.startsWith(base)).map((n) => dirPart + n) : [];
     }
     if (options.length === 1) {
@@ -556,10 +515,10 @@
   chips.addEventListener('click', onCmdClick);
 
   // Clicking empty terminal space focuses the prompt (unless selecting text
-  // or interacting with a figure).
+  // or clicking a link or button).
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   body.addEventListener('click', (e) => {
-    if (e.target.closest('a, button, input, select, summary, .fig')) return;
+    if (e.target.closest('a, button, input, select, summary')) return;
     if (String(window.getSelection())) return;
     input.focus({ preventScroll: true });
   });
@@ -567,7 +526,7 @@
   // ---------------------------------------------------------------
   // Start
   // ---------------------------------------------------------------
-  ['help', 'about', 'research', 'figures', 'cv', 'contact'].forEach((c) => {
+  ['help', 'about', 'research', 'cv', 'contact'].forEach((c) => {
     const b = h('button', 'chip', c);
     b.type = 'button';
     b.dataset.cmd = c;
@@ -578,7 +537,7 @@
   line(['Ben Buchovecky · PhD student · Atmospheric and Climate Science · University of Washington'], 'prompt-user');
   dim('Last login: ' + new Date().toDateString() + ' on ttys000');
   blank();
-  line(['Type ', { cmd: 'help' }, ' to see what you can do here, or start with ', { cmd: 'about' }, ', ', { cmd: 'research' }, ' or ', { cmd: 'figures' }, '.']);
+  line(['Type ', { cmd: 'help' }, ' to see what you can do here, or start with ', { cmd: 'about' }, ', ', { cmd: 'research' }, ' or ', { cmd: 'cv' }, '.']);
   line(['Prefer clicking around? The ', link('/', 'plain site'), ' has the same content.']);
 
   if (finePointer) input.focus({ preventScroll: true });
