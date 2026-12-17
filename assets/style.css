@@ -258,3 +258,39 @@ img { object-fit: cover; }
   .cv-para { margin-bottom: 0.35rem; break-inside: avoid; }
   .cv-list { columns: 2; }
 }
+
+/* ---------------------------------------------------------------
+   Landing page: button into the terminal version
+   --------------------------------------------------------------- */
+.term-cta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.term-cta:hover,
+.term-cta:focus-visible {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.term-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.term-cta-prompt { font-weight: 700; }
+.term-cta-text { font-weight: 700; }
+.term-cta-arrow { transition: transform 0.2s ease; }
+.term-cta:hover .term-cta-arrow { transform: translateX(3px); }
+.term-cta-cursor { animation: term-cta-blink 1.1s steps(1) infinite; }
+@keyframes term-cta-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .term-cta, .term-cta-arrow { transition: none; }
+  .term-cta-cursor { animation: none; }
+}
