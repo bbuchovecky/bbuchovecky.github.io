@@ -1,0 +1,79 @@
+/* ---------------------------------------------------------------
+   Home page header: moisture transport drawn behind the title
+   (assets/flow-header.js). Without JavaScript it is a plain title.
+   --------------------------------------------------------------- */
+:root,
+[data-bs-theme="light"] {
+  --flow-line: rgba(37, 125, 224, 0.7);
+  --flow-coast: rgba(0, 0, 0, 0.22);
+}
+[data-bs-theme="dark"] {
+  --flow-line: rgba(106, 171, 241, 0.8);
+  --flow-coast: rgba(255, 255, 255, 0.24);
+}
+
+.flow {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 20rem;
+  overflow: hidden;
+}
+.flow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.flow.is-ready canvas { opacity: 1; }
+
+.flow-content {
+  position: relative;
+  padding-top: 2rem;
+  padding-bottom: 1.5rem;
+}
+/* Soft patch of page color that keeps the title readable over the lines */
+.flow-content::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto -2rem -6rem;
+  width: min(54rem, 100% + 8rem);
+  background: radial-gradient(closest-side, rgba(var(--bs-body-bg-rgb), 0.85) 40%, rgba(var(--bs-body-bg-rgb), 0));
+}
+.flow-content > * { position: relative; }
+
+.flow-caption {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  margin: 0;
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  background: rgba(var(--bs-body-bg-rgb), 0.8);
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  opacity: 0;
+  visibility: hidden;
+}
+.flow.is-ready .flow-caption { opacity: 1; visibility: visible; }
+.flow-toggle {
+  min-height: 1.5rem;
+  margin-left: 0.25rem;
+  padding: 0 0.25rem;
+  border: none;
+  background: none;
+  color: var(--accent);
+}
+.flow-toggle:hover { text-decoration: underline; }
+.flow-toggle:focus-visible { outline: 2px solid var(--accent); border-radius: 2px; }
+
+@media (max-width: 767.98px) {
+  .flow { min-height: 20rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow canvas { transition: none; }
+}
