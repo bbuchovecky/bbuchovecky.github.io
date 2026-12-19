@@ -84,7 +84,7 @@
   // Virtual file system
   // ---------------------------------------------------------------
   const FS = {
-    '~': ['about.txt', 'research/', 'papers/', 'cv.md', 'contact.txt', 'ben.nc', 'research.sh'],
+    '~': ['about.txt', 'research/', 'papers/', 'cv.md', 'contact.txt', 'ben.nc', 'research.sh', 'et_experiment.sh'],
     '~/research': window.SiteContent.research.files,
     '~/papers': ['buchovecky2026_jcli.pdf', 'buchovecky2023_grl.pdf'],
   };
@@ -98,6 +98,7 @@
       dim(['try ', { cmd: 'ncdump -h ben.nc' }]);
     },
     '~/research.sh': () => showScript(),
+    '~/et_experiment.sh': () => etUsage(),
     '~/papers/buchovecky2026_jcli.pdf': () => openUrl(JCLI_URL, 'buchovecky2026_jcli.pdf'),
     '~/papers/buchovecky2023_grl.pdf': () => openUrl(GRL_URL, 'buchovecky2023_grl.pdf'),
   };
@@ -249,6 +250,47 @@
     block(pre);
   }
 
+  // Text version of the Research page's ET figure (numbers: assets/et-knob.js).
+  function etUsage() {
+    const { RANGE } = window.ETKnob;
+    line('usage: ./et_experiment.sh <change in land ET, mm/yr>   (-' + RANGE + ' to ' + RANGE + ')');
+    dim(['less ET: ', { cmd: './et_experiment.sh -30' }, '   more ET: ', { cmd: './et_experiment.sh 30' }]);
+    dim(['or use the slider: ', link('/research.html#et-knob', 'interactive version')]);
+  }
+
+  function etExperiment(args) {
+    if (cwd !== '~') return err('./et_experiment.sh: No such file or directory');
+    if (!args.length) return etUsage();
+    const { RANGE, respond, describe, signed } = window.ETKnob;
+    const et = Number(args[0].replace('−', '-'));
+    if (!Number.isFinite(et)) {
+      err('et_experiment.sh: ' + args[0] + ': not a number');
+      return etUsage();
+    }
+    if (Math.abs(et) > RANGE) {
+      err('et_experiment.sh: ' + args[0] + ': outside the range the ensemble covers');
+      return etUsage();
+    }
+    const r = respond(et);
+    // Bars share one scale: 16 characters is the largest ET change.
+    const bar = (v) => {
+      const n = Math.round((Math.abs(v) / RANGE) * 16);
+      return (v < 0 ? '█'.repeat(n) : '').padStart(16) + '│' + (v > 0 ? '█'.repeat(n) : '').padEnd(16);
+    };
+    const row = (label, v) => label.padEnd(15) + bar(v) + signed(v).padStart(5) + ' mm/yr';
+    const pre = h('div', 'ln ln-pre');
+    pre.textContent = [
+      row('ET', r.et),
+      row('+ from ocean', r.convergence),
+      row('= precipitation', r.precipitation),
+      '',
+      'temperature ' + signed(r.warming, 1) + ' °C, relative humidity ' + signed(r.humidity, 1) + '%',
+    ].join('\n');
+    block(pre);
+    if (et) para(describe(r));
+    dim(['land-average changes, CESM2 ensemble fits in ', link('https://doi.org/10.1175/JCLI-D-25-0739.1', 'Buchovecky et al. (2026)'), '  ', link('/research.html#et-knob', 'interactive version')]);
+  }
+
   function qsub(args) {
     if (args[0] !== 'research.sh') {
       err('qsub: ' + (args[0] ? args[0] + ': no such job script' : 'missing job script'));
@@ -279,6 +321,7 @@
     ['ls', 'list files (also cd, cat, open, pwd)'],
     ['ncdump -h ben.nc', 'metadata, the NetCDF way'],
     ['qsub research.sh', 'submit a job to the queue'],
+    ['./et_experiment.sh', 'change land evapotranspiration, see what happens'],
     ['theme', 'theme auto | light | dark'],
     ['clear', 'clear the screen (also history, exit)'],
   ];
@@ -301,6 +344,7 @@
       let c;
       if (name.endsWith('/')) c = 'ls ' + shown;
       else if (name === 'ben.nc') c = 'ncdump -h ' + shown;
+      else if (name === 'et_experiment.sh') c = './et_experiment.sh';
       else if (name.endsWith('.pdf')) c = 'open ' + shown;
       else c = 'cat ' + shown;
       const b = cmd(c, label);
@@ -375,6 +419,7 @@
       ncdump();
     },
     qsub,
+    './et_experiment.sh': etExperiment,
     theme: (args) => {
       const mode = args[0];
       if (!mode) return line('theme: ' + window.siteTheme.get() + '  (theme auto | light | dark)');
