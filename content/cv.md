@@ -48,11 +48,11 @@ Advisor: Prof. Laure Resplandy
 
 ## Presentations
 
-Annual Meeting, AGU. December 2026. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Weider, WR. “Quantfiying Evapotranspiration Across Structural and Parametric Uncertinty” (talk).
+Annual Meeting, AGU. December 2026. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Wieder, WR. “Quantifying Evapotranspiration Across Structural and Parametric Uncertainty” (talk).
 
-CESM Land Model & Biogeochemistry Working Group Meeting, NCAR. February 2026. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Weider, WR. “Evaluating Drivers of Evapotranspiration Using a Coupled Perturbed Parameter Ensemble” (talk).
+CESM Land Model & Biogeochemistry Working Group Meeting, NCAR. February 2026. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Wieder, WR. “Evaluating Drivers of Evapotranspiration Using a Coupled Perturbed Parameter Ensemble” (talk).
 
-CESM Land Model & Biogeochemistry Working Group Meeting, NCAR. February 2025. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Weider, WR. “A New Coupled PPE Under Transient Forcing to Quantify Drivers of ET” (talk).
+CESM Land Model & Biogeochemistry Working Group Meeting, NCAR. February 2025. Buchovecky, B; Swann, ALS; Kennedy, D; Hawkins, LR; Dagon, K; Simpson, IR; Lawrence, DM; Wieder, WR. “A New Coupled PPE Under Transient Forcing to Quantify Drivers of ET” (talk).
 
 Annual Meeting, AGU. December 2024. Buchovecky, B; Zarakas, CM; Lague, MM; Lambert, FH; Koven, CD; Booth, BBB; Fung, IY; Swann, ALS. “Precipitation Over Land Decreases with Evapotranspiration-Driven Warming” (invited talk).
 
