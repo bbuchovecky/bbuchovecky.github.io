@@ -2,7 +2,7 @@
 
 *PhD research · Ecoclimate Lab, University of Washington · 2023–present*
 
-How much does the water plants and soils return to the atmosphere shape the climate we feel? I run perturbed-parameter ensembles of CESM2, varying land model parameters to push evapotranspiration (ET) up or down, and trace the response through temperature, precipitation and their extremes.
+How much does the water plants and soils return to the atmosphere shape the climate we feel? I run perturbed parameter ensembles of CESM2, varying land model parameters to push evapotranspiration (ET) up or down. The aim is two-fold: to quantify uncertainty in ET across these parameters and to trace the response through temperature, precipitation and their extremes.
 
 ## Papers
 
