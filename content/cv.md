@@ -94,6 +94,10 @@ Overall excellence in Geosciences
 ### Benjamin F. Howell Class of 1913 Prize | Princeton University, Geosciences — 2022
 Excellence in junior independent research in Geosciences
 
+## Journal reviewer
+
+*Earth’s Future*, *Journal of Climate*, *JGR Biogeosciences*
+
 ## Technical skills
 
 Python, Git, shell scripting, high performance computing, CESM, climate modeling
