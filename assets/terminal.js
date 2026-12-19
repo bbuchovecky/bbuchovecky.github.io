@@ -250,12 +250,12 @@
     block(pre);
   }
 
-  // Text version of the Research page's ET figure (numbers: assets/et-knob.js).
+  // Text version of the ET figure on interactive.html (numbers: assets/et-knob.js).
   function etUsage() {
     const { RANGE } = window.ETKnob;
     line('usage: ./et_experiment.sh <change in land ET, mm/yr>   (-' + RANGE + ' to ' + RANGE + ')');
     dim(['less ET: ', { cmd: './et_experiment.sh -30' }, '   more ET: ', { cmd: './et_experiment.sh 30' }]);
-    dim(['or use the slider: ', link('/research.html#et-knob', 'interactive version')]);
+    dim(['or use the slider: ', link('/interactive.html#et-knob', 'interactive version')]);
   }
 
   function etExperiment(args) {
@@ -288,7 +288,7 @@
     ].join('\n');
     block(pre);
     if (et) para(describe(r));
-    dim(['land-average changes, CESM2 ensemble fits in ', link('https://doi.org/10.1175/JCLI-D-25-0739.1', 'Buchovecky et al. (2026)'), '  ', link('/research.html#et-knob', 'interactive version')]);
+    dim(['land-average changes, CESM2 ensemble fits in ', link('https://doi.org/10.1175/JCLI-D-25-0739.1', 'Buchovecky et al. (2026)'), '  ', link('/interactive.html#et-knob', 'interactive version')]);
   }
 
   function qsub(args) {

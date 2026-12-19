@@ -1,4 +1,4 @@
-// "Turn the ET knob": an interactive figure for the Research page, and the
+// "Turn the ET knob": the figure on interactive.html, and the
 // numbers behind the terminal's ./et_experiment.sh.
 //
 // Land-mean responses come from the CESM2 PI ensemble in Buchovecky et al.
@@ -86,7 +86,7 @@
     '<span class="etk-value"><span data-value="' + key + '"></span> mm/yr</span></dd></div>';
 
   const TEMPLATE =
-    '<h3 class="etk-title">Turn the ET knob</h3>' +
+    '<h2 class="etk-title">Turn the ET knob</h2>' +
     '<p class="etk-lede">Evapotranspiration (ET) is the water plants and soils return to the air. What happens over land when it changes?</p>' +
     SCENE +
     '<div class="etk-control">' +

@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="/assets/style.css" rel="stylesheet">
-  <link href="/assets/et-knob.css" rel="stylesheet">
   <script src="/assets/theme.js"></script>
   <meta name="description" content="Personal academic website for Ben Buchovecky: bio, CV, research.">
   <link rel="canonical" href="https://bbuchovecky.github.io/research.html">
@@ -75,7 +74,6 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/assets/content.js"></script>
-  <script src="/assets/et-knob.js"></script>
   <script>
     (() => {
       const host = document.getElementById('research-entries');
@@ -104,15 +102,11 @@
         parent.append(e);
       };
 
-      // Interactive figures, shown after an entry's text and before its papers.
-      const FIGURES = { 'evapotranspiration.md': () => window.ETKnob.create() };
-
-      function entry(r, file) {
+      function entry(r) {
         const sec = el('section', 'mb-5');
         sec.append(el('h2', 'h4 mb-1', r.title));
         if (r.meta) add(sec, 'p', 'small text-body-secondary mb-3', r.meta);
         r.body.forEach((p) => add(sec, 'p', null, p));
-        if (FIGURES[file]) sec.append(FIGURES[file]());
         r.sections.forEach((s) => {
           if (s.heading) sec.append(el('h3', 'research-subhead', s.heading));
           s.paras.forEach((p) => add(sec, 'p', null, p));
@@ -128,15 +122,11 @@
       SC.research.files.forEach((file) => {
         const slot = host.appendChild(el('div'));
         SC.research.load(file).then(
-          (r) => slot.replaceWith(entry(r, file)),
+          (r) => slot.replaceWith(entry(r)),
           () => slot.replaceWith(el('p', 'text-body-secondary', 'Could not load ' + file + '.'))
         );
       });
-      SC.research.loadAll().finally(() => {
-        host.removeAttribute('aria-busy');
-        // The figure is added after load, so follow a link to it now.
-        if (window.location.hash === '#et-knob') document.getElementById('et-knob')?.scrollIntoView();
-      });
+      SC.research.loadAll().finally(() => host.removeAttribute('aria-busy'));
     })();
   </script>
 
