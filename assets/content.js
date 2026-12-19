@@ -1,7 +1,8 @@
 // Site text, shared by the plain site and the terminal.
 // The text lives in markdown files under content/ (format: content/README.md):
 // about.md for the About page, research/*.md for the Research page, cv.md
-// for the CV page.
+// for the CV page, whose publications come from publications.bib (read by
+// assets/bibtex.js, which must be loaded first on pages that show the CV).
 // This file loads and parses them; each page renders the parsed result.
 (() => {
   // Research projects in display order. Add a file name here to add one.
@@ -76,6 +77,7 @@
   //   { type: 'entry', title, date, lines, items }  from '### Title — date'
   //   { type: 'para', lines }                       text; each line kept as a line
   //   { type: 'list', items }                       '- ' items
+  //   { type: 'bib', file }                         '{publications.bib}' alone on a line
   // An entry runs until the next heading. Lines, items, title and date are
   // inline tokens (date may be null).
   function parseCV(md) {
@@ -100,6 +102,9 @@
       } else if ((m = ln.match(/^##\s+(.*)$/))) {
         section = { heading: m[1], blocks: [] };
         cv.sections.push(section);
+        entry = open = null;
+      } else if ((m = ln.match(/^\{([\w.-]+\.bib)\}$/))) {
+        ensureSection().blocks.push({ type: 'bib', file: m[1] });
         entry = open = null;
       } else if ((m = ln.match(/^###\s+(.*)$/))) {
         const cut = m[1].lastIndexOf(' — ');
@@ -149,6 +154,34 @@
     return cache[path];
   }
 
+  // Load the CV, with each 'bib' block replaced by one paragraph per
+  // publication, so pages only need to know about the other block types.
+  let cvPromise = null;
+  const LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  function loadCV() {
+    if (!cvPromise) {
+      cvPromise = load('cv.md', parseCV).then(async (cv) => ({
+        ...cv,
+        sections: await Promise.all(cv.sections.map(async (sec) => ({
+          ...sec,
+          blocks: (await Promise.all(sec.blocks.map((b) => (b.type === 'bib' ? loadBib(b.file) : [b])))).flat(),
+        }))),
+      }));
+      cvPromise.catch(() => { cvPromise = null; });
+    }
+    return cvPromise;
+  }
+
+  function loadBib(file) {
+    const para = (tokens) => ({ type: 'para', lines: [tokens] });
+    return load(file, window.BibTeX.read).then(({ citations, problems }) => {
+      problems.forEach((p) => console.warn(file + ': ' + p));
+      // Show problems on the page only when previewing locally.
+      const notes = LOCAL ? problems.map((p) => para([{ strong: file + ': ' }, { text: p + '. (Shown only in local preview.)' }])) : [];
+      return [...notes, ...citations.map(para)];
+    }, () => [para([{ text: 'The publication list could not be loaded. ' }, { href: DIR + file, label: 'Open the BibTeX file' }])]);
+  }
+
   // Default link: external links open in a new tab.
   function defaultLink(href, label) {
     const a = document.createElement('a');
@@ -182,7 +215,7 @@
   window.SiteContent = {
     url: (path) => DIR + path,
     load,
-    loadCV: () => load('cv.md', parseCV),
+    loadCV,
     parse,
     parseCV,
     render,

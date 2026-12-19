@@ -8,6 +8,7 @@ terminal site both read them, so an edit here shows up in both places.
 | `about.md` | About (home) page | `about`, `cat about.txt` |
 | `research/*.md` | Research page | `cat research/<file>.md` |
 | `cv.md` | CV page (and its Save as PDF) | `cv`, `cat cv.md` |
+| `publications.bib` | Publications on the CV | `cv`, `cat cv.md` |
 
 ## about.md
 
@@ -67,6 +68,29 @@ A paragraph, such as a citation. Each line stays on its own line.
 
 To make the PDF, open the CV page and click Save as PDF (it opens the print
 dialog; choose Save as PDF there).
+
+## publications.bib
+
+A normal BibTeX file. To update the publications, replace this file (keep the
+name) or edit it. The line `{publications.bib}` in `cv.md` marks where the list
+goes.
+
+- Papers are always listed newest first, by `year` and then `month`, whatever
+  their order in the file. Papers from the same year with no month keep the
+  order of the file. An entry whose year is a word, like `year = {in press}`,
+  goes at the top.
+- My name is bold (`ME` at the top of `assets/bibtex.js`).
+- Shown: authors (initials are made from full names), year, title, journal,
+  volume, pages (or `eid`), and the `doi` as a link (or `url` if there is no
+  DOI). Everything else in an entry is ignored.
+- Titles keep the capitalization they have in the file.
+- LaTeX accents (`{\"o}`), `CO$_2$` (or plain `CO2`) and `@string` abbreviations
+  work.
+- A paper exported before it is in an issue (`volume = {-1}`, `number = {aop}`)
+  shows as "early online release". Update the entry once it has pages.
+- If an entry has a mistake, such as a missing brace, the others still show.
+  Preview the CV locally to see a note about what went wrong; on the live site
+  it only goes to the browser console.
 
 ## Inline formatting
 

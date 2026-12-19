@@ -44,9 +44,7 @@ Advisor: Prof. Laure Resplandy
 
 ## Publications
 
-Buchovecky, B. G., Lambert, F. H., Zarakas, C. M., Laguë, M. M., Koven, C. D., Fung, I. Y., Bonan, D. B., & Swann, A. L. S. (2026). Reduced evapotranspiration decreases land precipitation despite enhanced moisture convergence: Insights from perturbed parameter ensembles of Earth system models. *Journal of Climate*, 39, 6939–6954. [doi:10.1175/JCLI-D-25-0739.1](https://doi.org/10.1175/JCLI-D-25-0739.1)
-
-Buchovecky, B., MacGilchrist, G. A., Bushuk, M., Haumann, F. A., Frölicher, T. L., Le Grix, N., & Dunne, J. (2023). Potential predictability of the spring bloom in the Southern Ocean sea ice zone. *Geophysical Research Letters*, 50, e2023GL105139. [doi:10.1029/2023GL105139](https://doi.org/10.1029/2023GL105139)
+{publications.bib}
 
 ## Presentations
 
